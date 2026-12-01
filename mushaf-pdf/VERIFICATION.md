@@ -49,14 +49,45 @@ whole-pixel snapping Chromium applies when it paints (see README).
 
 | Pages | Largest connected group of clearly differing pixels (difference > 96/255) | Share of such pixels |
 |---|---|---|
-| 506 pages without a sura header | at most 8 px | at most 0.0024 % |
-| 98 pages with a sura header | re-run with the header snapping emulated is in progress (first three pages checked: 82 to 125 px, all on the anti-aliased edges of the sura name and frame) | 0.03 to 0.08 % |
+| 506 pages without a sura header | at most 8 px | at most 0.0024 % (median 0.0011 %) |
+| 98 pages with a sura header | at most 214 px | at most 0.10 % (median 0.03 %) |
 
-Ink ratio PDF / site per page: 1.0002 to 1.0021.
+Ink ratio PDF / site per page: 1.0002 to 1.0018.
+
+The larger groups on header pages lie along the edges of the sura name and
+frame: Chromium paints HTML text with its text rasteriser (slightly heavier
+edges) while the PDF engine fills the same outlines as plain shapes. Their
+position was checked separately (section 4).
 
 ## 4. Independent check against Chromium's print output
 
-In progress: results will be added here.
+A second verifier, written without sight of the PDF generator, takes Chromium's
+own print-to-PDF output of the live site (its vector description of what it
+paints for each page at 400 %) and compares it with the PDF, object by object,
+on all 604 pages. It parses the PDF itself (content streams, text matrices,
+embedded CFF outlines) and places every glyph outline on the page.
+
+| Check, all 604 pages | Result (colour PDF and black PDF) |
+|---|---|
+| Glyphs in Quran lines: same number, same order | 772 826 of 772 826 |
+| Glyph outline placement vs Chromium, after removing its per-line pixel snap | largest deviation 0.00017 px (limit 0.002 px) |
+| Chromium's per-line snap equals the documented rounding rule | within 0.00006 px |
+| Fill colour of every glyph (8-bit); black PDF: all text black | equal |
+| Ayah ornaments: count, order, placement, colours | 6 236; largest deviation 0.00015 px |
+| Sajda overlines | 14; largest deviation 0.00007 px |
+| Sura names: glyph sequence vs the glyphs Chromium paints | equal on 114 of 114 headers |
+| Sura names: glyph origins vs Chromium's un-snapped layout | within 0.016 px |
+| Sura frames: position and extent vs Chromium's un-snapped layout | within 0.013 px |
+| Anything painted that the site does not paint, or missing | none |
+
+Against Chromium's snapped painting the sura names sit up to 0.33 px and the
+frames up to 0.42 px away, which is the device-pixel snapping described in the
+README, not a layout difference.
+
+The embedded fonts were also checked against the source fonts: every glyph the
+PDF uses has the identical outline (0 font units deviation), and the 286
+digits-only ayah-number outlines match the corresponding glyphs of
+`madina.otf`.
 
 ## 5. PDF engines
 
