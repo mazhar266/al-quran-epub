@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <title>New Madinah mushaf - DigitalKhatt renderer (standalone)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <!--
+    Same box structure as digitalkhatt.org/digitalmushaf (HBMedinaComponent):
+      #app.newmadina         = <app-medina-component class="newmadina"> (host element)
+      .qurancontainer        = .qurancontainer
+      .toolbar               = <mat-toolbar> (48px)
+      .sidenav-container     = <mat-sidenav-container>
+      .sidenav-content       = <mat-sidenav-content>
+    <svg id="ayaGlyph"> is inserted as the first child of #app by main.ts.
+  -->
+  <div id="app" class="dk-host newmadina">
+    <div class="qurancontainer" style="height:100%">
+      <div id="calculatewidthElem"></div>
+      <div id="lineJustify" class="page"></div>
+      <div class="toolbar">
+        <button type="button" id="prev" title="Previous page">&#x25B2;</button>
+        <button type="button" id="next" title="Next page">&#x25BC;</button>
+        <label>Page <input id="pageNumber" type="number" min="1" value="1" inputmode="numeric"> / <span id="pageCount"></span></label>
+        <select id="sura" title="Go to sura"><option value="">Sura…</option></select>
+        <span class="spacer"></span>
+        <select id="zoom" title="Zoom"></select>
+      </div>
+      <div class="sidenav-container">
+        <div class="sidenav-content">
+          <div id="viewerContainer">
+            <div id="viewer" class="pdfViewer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <noscript>This viewer needs JavaScript.</noscript>
+  <script src="bundle.js"></script>
+</body>
+</html>
