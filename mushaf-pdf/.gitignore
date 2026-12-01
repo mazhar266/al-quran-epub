@@ -1,0 +1,4 @@
+node_modules/
+fork/dist/
+build/
+__pycache__/

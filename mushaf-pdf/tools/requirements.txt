@@ -1,0 +1,9 @@
+# Building the PDF
+pikepdf>=9
+uharfbuzz>=0.45
+fonttools>=4.50
+# Verification scripts only
+pypdfium2>=4.30
+numpy
+scipy
+pillow
