@@ -32,6 +32,7 @@ import { PageView } from '../../upstream/ClientApp/src/app/components/hbmedina/p
 import { RenderingStates } from '../../upstream/ClientApp/src/app/components/hbmedina/rendering_states';
 import { LineType, NewMadinahQuranTextService } from '../../upstream/ClientApp/src/app/services/qurantext.service';
 import { TajweedService } from '../../upstream/ClientApp/src/app/services/tajweed.service';
+import { makeReaderText, READER_HEIGHT } from './reader-layout';
 import { createAyaGlyph } from './aya-glyph';
 import { getLineInfo, installLineInfoRecorder, lineInfoErrors } from './line-info';
 
@@ -61,9 +62,10 @@ interface VisiblePages {
 // --- constants of HBMedinaComponent (New Madinah) ---------------------------
 
 const DEFAULT_CACHE_SIZE = 10;
-const PAGE_SIZE = { width: 255, height: 410 };
+const readerLayout = new URLSearchParams(location.search).get('layout') === 'a5';
+const PAGE_SIZE = { width: 255, height: readerLayout ? READER_HEIGHT : 410 };
 const DEFAULT_FONT_SIZE = PAGE_SIZE.width / (16200 / 1000);
-const FONT_SCALE = 1; // the site's font-size slider, default position
+const FONT_SCALE = readerLayout ? 0.97 : 1;
 const TOOLBAR_HEIGHT = 48;
 const ZOOM_PRESETS = ['0.5', '0.75', '1', '1.25', '1.5', '2', '3', '4'];
 const DEFAULT_ZOOM = '4';
@@ -127,7 +129,7 @@ function moveToEndOfArray<T>(arr: T[], condition: (item: T) => boolean) {
 // --- the viewer --------------------------------------------------------------
 
 class MushafViewer {
-  readonly quranTextService = NewMadinahQuranTextService;
+  readonly quranTextService = readerLayout ? makeReaderText() : NewMadinahQuranTextService;
   readonly tajweedService = new TajweedService();
   readonly totalPages = this.quranTextService.nbPages;
 

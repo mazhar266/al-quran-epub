@@ -9,7 +9,7 @@
 # tools/requirements.txt installed.
 #
 # Usage: tools/make_pdf.sh [--live]     --live captures https://digitalkhatt.org itself
-#                                       instead of the local fork (same output).
+#                                       in its original line layout.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BUILD=build
@@ -21,7 +21,7 @@ if [[ "${1:-}" == "--live" ]]; then
   node tools/capture.mjs --target upstream --url https://digitalkhatt.org --out "$BUILD/capture" --no-shots
 else
   npm run build:fork
-  node tools/capture.mjs --target fork --root fork/dist --out "$BUILD/capture" --no-shots
+  node tools/capture.mjs --target fork --layout a5 --root fork/dist --out "$BUILD/capture" --no-shots
 fi
 
 node tools/make_frame.mjs upstream/ClientApp/src/assets/ayaframe.svg "$BUILD/frame.pdf"

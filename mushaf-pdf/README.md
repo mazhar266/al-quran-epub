@@ -1,6 +1,6 @@
 # Digitalkhatt Mushaf
 
-Two 128 × 210 mm reader editions of DigitalKhatt's 604-page Madinah mushaf.
+Two A5 (148 × 210 mm) reader editions of DigitalKhatt's 604-page Madinah mushaf.
 Each PDF opens on its cover, followed by three surah index pages and one juz
 index page. The Quran retains its original page numbers, 1–604.
 
@@ -23,7 +23,7 @@ index page. The Quran retains its original page numbers, 1–604.
   Readers that support PDF page labels can jump directly to pages 1–604.
   In a viewer that counts from the cover, add five to the mushaf page number.
 
-## How it stays identical to the website
+## Typesetting the A5 editions
 
 The website does not use ordinary text layout. For every line it shapes the
 text with HarfBuzz (WebAssembly) and the DigitalKhatt font, picks OpenType
@@ -35,33 +35,40 @@ re-implementing it:
    artwork of the site are vendored unmodified from
    [DigitalKhatt/digitalkhatt.org](https://github.com/DigitalKhatt/digitalkhatt.org)
    (see `upstream/UPSTREAM.md` for the commit and checksums). `fork/` replaces
-   only the Angular shell with a small page that runs the same code.
+   the Angular shell with a small page that runs the renderer. The A5 build
+   selects the reader layout before shaping. It measures Arabic words with
+   HarfBuzz, keeps verse markers with their preceding words and balances
+   ordinary pages across 13 lines. The two opening pages keep their
+   traditional arrangement. Each page retains its original words in order.
 2. **Capture** (`tools/capture.mjs`, `tools/capture-lib.js`). Headless
    Chromium opens the fork (or the live site) at the site's own 400 % zoom
    preset and, for all 604 pages, records what the browser actually laid out:
    every glyph path, its transform (`getScreenCTM`), its computed fill colour,
    the ayah ornaments, sajda bars and sura headers.
 3. **Write** (`tools/build_pdf.py`). Each recorded glyph is drawn in the PDF
-   with the same outline, position, paint order and colour. Outlines are
+   with its captured outline, paint order and colour. On A5 a line can move
+   vertically to clear a neighbouring mark or the footer. Outlines are
    embedded once, as a CID-keyed CFF font built from the font's exact cubic
    curves (`tools/build_cid_cff.py`), so e-readers can cache glyphs instead of
    re-filling hundreds of thousands of paths. The ayah ornament is a reusable
    form; the sura-header frame is Chromium's own vector rendering of the
    site's SVG (`tools/make_frame.mjs`).
 4. **Finish** (`tools/build_edition.py`). The 604 vector pages are uniformly
-   scaled onto 128 × 210 mm pages with narrow margins. The cover, linked
+   scaled onto A5 pages with narrow margins. The cover, linked
    indexes, page labels, bookmarks and running footers are added around the
    original art.
 
-Nothing is re-flowed, re-justified or restyled on the way.
+The upstream renderer justifies each newly broken line using the DigitalKhatt
+font. The PDF embeds the resulting glyphs and ornaments as vectors.
 
 ### Geometry
 
-At 400 % zoom the white page of the site is 1020 × 1640 CSS px, followed by a
+At 400 % zoom the A5 capture is 1020 × 1424 CSS px. The original site uses
+1020 × 1640 CSS px. Each is followed by a
 2 px transparent strip that separates it from the next page. One CSS px is
 0.25 pt in the source PDF. The source page is the white box plus that strip above and
-below (255 × 411 pt), because on a few pages the site lets the tip of a glyph
-reach into the strip.
+below (255 × 357 pt for A5, 255 × 411 pt for the original). The strips
+accommodate glyph tips at the page edges.
 
 The site rounds each line of text to whole device pixels when it paints
 (a shift of at most half a pixel that depends on the screen). The PDF uses
@@ -78,10 +85,10 @@ screen of unlimited resolution.
   whole pixels, which slightly changes justification depending on the size of
   the browser window.
 
-## Building from the original PDFs
+## Assembling the captured PDFs
 
-Run these commands from `mushaf-pdf/` with Python 3.10+ and the original
-604-page files. The full capture build below places those inputs in
+Run these commands from `mushaf-pdf/` with Python 3.10+ and the reflowed
+604-page captures. The full capture build below places those inputs in
 `build/source/`. To use an existing capture PDF elsewhere, substitute its
 path as the first argument.
 
@@ -96,7 +103,7 @@ python tools/build_edition.py build/source/quran-madinah-digitalkhatt-black.pdf 
 ```
 python3 -m pip install -r tools/requirements.txt
 tools/make_pdf.sh                         # fork -> capture -> reader editions
-tools/make_pdf.sh --live                  # same, but captured from https://digitalkhatt.org
+tools/make_pdf.sh --live                  # A5 with the original website line breaks
 ```
 
 Needs Bash, Node 20+ with npm, and Python 3.10+. The script installs the

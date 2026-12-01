@@ -5,7 +5,8 @@
 //   node capture.mjs --target upstream --url https://digitalkhatt.org    --out <dir>
 //
 // Options: --from N --to N (page range, default 1..604), --dsf N (device scale
-// factor of the ground-truth screenshots, default 2), --no-shots, --zoom 4.
+// factor of the ground-truth screenshots, default 2), --no-shots, --zoom 4,
+// --layout a5 (fork only, selects the reflowed reader layout).
 //
 // Output: <out>/pages/NNN.json (layout of one page, see capture-lib.js),
 //         <out>/shots/NNN.png  (screenshot of the white page box),
@@ -50,7 +51,10 @@ if (!baseUrl) {
 
 // The live site is reached through the session's HTTPS proxy when one is configured.
 const proxyUrl = args.url && !/^https?:\/\/(127\.0\.0\.1|localhost)/.test(args.url) ? (process.env.HTTPS_PROXY || process.env.https_proxy) : null;
-const browser = await chromium.launch(proxyUrl ? { proxy: { server: proxyUrl } } : {});
+const browser = await chromium.launch({
+  args: ['--font-render-hinting=none'], // Use fractional advances for vector surah titles.
+  ...(proxyUrl ? { proxy: { server: proxyUrl } } : {}),
+});
 const context = await browser.newContext({
   viewport: { width: 1400, height: 1800 },
   deviceScaleFactor: args.dsf,
@@ -79,7 +83,7 @@ if (args.target === 'upstream') {
     return p && p.style.width === w + 'px';
   }, expectedWidth, { timeout: 30000 });
 } else if (args.target === 'fork') {
-  await page.goto(baseUrl + `/?scale=${zoomScale}`, { waitUntil: 'load' });
+  await page.goto(baseUrl + `/?scale=${zoomScale}&layout=${args.layout || 'original'}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__forkReady === true, null, { timeout: 120000 });
 } else {
   throw new Error('unknown target ' + args.target);

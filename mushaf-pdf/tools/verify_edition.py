@@ -14,9 +14,9 @@ import unicodedata
 
 import pikepdf
 import pypdfium2 as pdfium
+from reportlab.lib.pagesizes import A5
 
 from build_edition import BODY_BOTTOM, BODY_TOP
-from edition_frontmatter import READER_SIZE
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,8 +75,9 @@ def same_resource(original, edition, path, checked):
 def check_body(source, page, number, checked):
     """Verify every source painting command and all resources used to render it."""
     label = f"Mushaf page {number}"
-    supported_box = [0, 0, 255, 411]
-    check(list(source.mediabox) == supported_box and list(source.cropbox) == supported_box,
+    supported_box = list(source.mediabox)
+    height = int(supported_box[3])
+    check(supported_box in ([0, 0, 255, 357], [0, 0, 255, 411]) and list(source.cropbox) == supported_box,
           f"{label}: unexpected source geometry")
     old = source.Contents.read_bytes()
     parts = page.Contents if isinstance(page.Contents, pikepdf.Array) else [page.Contents]
@@ -84,16 +85,16 @@ def check_body(source, page, number, checked):
     prefix, match, suffix = contents.partition(old)
     check(match and suffix.lstrip().startswith(b"Q"), f"{label}: original artwork changed or missing")
     words = prefix.split()
-    check(words[:1] == [b"q"] and words[7:] == b"cm 0 0 255 411 re W n".split(),
+    check(words[:1] == [b"q"] and words[7:] == f"cm 0 0 255 {height} re W n".encode().split(),
           f"{label}: unexpected artwork placement")
     a, b, c, d, x, y = map(float, words[1:7])
     check(a > 0 and b == c == 0 and a == d, f"{label}: page distorted or rotated")
-    w, h = READER_SIZE
-    check(x >= 0 and y >= 0 and x + a * 255 <= w + 0.02 and y + d * 411 <= h + 0.02,
+    w, h = A5
+    check(x >= 0 and y >= 0 and x + a * 255 <= w + 0.02 and y + d * height <= h + 0.02,
           f"{label}: source page clipped")
     check(math.isclose(x, (w - a * 255) / 2, abs_tol=0.02), f"{label}: off-centre artwork")
     check(math.isclose(y, BODY_BOTTOM, abs_tol=0.02) and
-          math.isclose(h - y - d * 411, BODY_TOP, abs_tol=0.02),
+          math.isclose(h - y - d * height, BODY_TOP, abs_tol=0.02),
           f"{label}: unexpected vertical margins")
     for group in ("/Font", "/XObject"):
         for key, resource in source.Resources[group].items():
@@ -119,7 +120,7 @@ def links(page, by_page):
         check(str(annot.Subtype) == "/Link", "Unexpected annotation type")
         rect = tuple(map(float, annot.Rect))
         x0, y0, x1, y1 = rect
-        check(0 <= x0 < x1 <= READER_SIZE[0] + 0.02 and 0 <= y0 < y1 <= READER_SIZE[1] + 0.02,
+        check(0 <= x0 < x1 <= A5[0] + 0.02 and 0 <= y0 < y1 <= A5[1] + 0.02,
               f"Unusable link rectangle {rect}")
         found.append((rect, destination(annot, by_page)))
     return found
@@ -204,7 +205,7 @@ def check_footer(number, bottom, annotations, text, meta):
         check(rect[3] <= bottom and visible_text(text, rect) == normalized(expected[target]),
               f"Mushaf page {number}: incorrect footer label for {expected[target]}")
     footer_top = max(rect[3] for rect, _ in annotations)
-    center = (READER_SIZE[0] * 0.45, 0, READER_SIZE[0] * 0.55, footer_top)
+    center = (A5[0] * 0.45, 0, A5[0] * 0.55, footer_top)
     check(visible_text(text, center) == str(number), f"Mushaf page {number}: wrong printed folio")
 
 
@@ -243,8 +244,8 @@ def verify(original, edition, meta):
         for i, page in enumerate(out.pages):
             number = i - FRONT + 1
             for box in (page.mediabox, page.cropbox):
-                check(all(abs(float(coord) - want) < 0.02 for coord, want in zip(box, (0, 0, *READER_SIZE))),
-                      f"Physical page {i + 1} has the wrong size")
+                check(all(abs(float(coord) - want) < 0.02 for coord, want in zip(box, (0, 0, *A5))),
+                      f"Physical page {i + 1} must be A5 (148 × 210 mm)")
             check(int(page.obj.get("/Rotate", 0)) == 0, f"Physical page {i + 1} rotated")
             label = str(number) if i >= FRONT else FRONT_LABELS[i]
             check(rendered.get_page_label(i) == label, f"Wrong PDF page label for physical page {i + 1}")

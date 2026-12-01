@@ -1,6 +1,6 @@
 # Digitalkhatt Mushaf
 
-Read the Madinah mushaf in a 128 × 210 mm reader format. Both PDFs include a
+Read the Madinah mushaf in a 148 × 210 mm (A5) reader format. Both PDFs include a
 cover, a tappable index of all 114 surahs and 30 juz, and the original 604
 numbered Quran pages.
 

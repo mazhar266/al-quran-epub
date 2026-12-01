@@ -8,12 +8,8 @@ same outline (embedded as a CID-keyed CFF font so e-readers can cache glyphs)
 at the very position Chromium laid it out (the element's getScreenCTM), in the
 same paint order and colour.  Nothing is re-flowed or re-justified here.
 
-Geometry: the site's zoom preset "400 %" makes the white page box
-1020 x 1640 CSS px (+ a 2 px transparent border strip between pages).
-1 CSS px = 0.25 pt, so the PDF page is 255 x 411 pt: the white box plus the
-0.5 pt strips above and below it in which the site lets a few glyph tips show.
-
-    X_pt = 0.25 * x_px          Y_pt = 410.5 - 0.25 * y_px
+At 400 % zoom each CSS pixel is 0.25 pt. Keep the captured page height
+and both half-point strips where the outlines can extend past its white box.
 
 Usage:
   build_pdf.py --capture DIR --fonts DIR --frame frame.pdf --meta mushaf-meta.json
@@ -34,14 +30,12 @@ import uharfbuzz as hb
 from pikepdf import Array, Dictionary, Name, String
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from reader_spacing import line_offsets
 from build_cid_cff import build_cid_cff_ex, parse_svg_path, verify_cff  # noqa: E402
 
 K = 0.25                      # pt per CSS px at the site's 400 % zoom
 PAGE_W_PX = 1020              # white page box, CSS px
-PAGE_H_PX = 1640
 STRIP_PX = 2                  # inter-page border strip kept above and below
-MEDIABOX = [0, 0, PAGE_W_PX * K, (PAGE_H_PX + 2 * STRIP_PX) * K]   # 255 x 411 pt
-Y0_PX = PAGE_H_PX + STRIP_PX  # y_pt = K * (Y0_PX - y_px)
 AYA_SUBPATHS = 14             # page_view.ts drops the first 14 contours of an ayah glyph
 
 
@@ -290,6 +284,11 @@ def main():
         raise SystemExit(f"expected 604 captured pages, found {len(page_files)}")
     pages = [read_json(os.path.join(args.capture, "pages", f)) for f in page_files]
 
+    page_height = pages[0]["height"]
+    # The 13-line reader layout fits marks to the available A5 height.
+    bounds = [path_bbox(path) for path in paths] if page_height == 1424 else None
+    media_box = [0, 0, PAGE_W_PX * K, (page_height + 2 * STRIP_PX) * K]
+
     madina = SourceFont(os.path.join(args.fonts, "hb", "madina.otf"))
     header_font = SourceFont(os.path.join(args.fonts, "digitalkhatt.otf"))
 
@@ -464,11 +463,13 @@ def main():
              "max_abs_skew": 0.0}
 
     for pi, pg in enumerate(pages):
-        if pg["width"] != PAGE_W_PX or pg["height"] != PAGE_H_PX:
+        if pg["width"] != PAGE_W_PX or pg["height"] != page_height:
             raise SystemExit(f"page {pi + 1}: unexpected page box {pg['width']}x{pg['height']}")
         out = []
         tr = TextRun(out)
+        offsets = line_offsets(pg, bounds) if bounds is not None else [0] * len(pg["lines"])
         for li, L in enumerate(pg["lines"]):
+            y_origin = page_height + STRIP_PX - offsets[li]
             stats["lines"] += 1
             s = L.get("sura")
             if s:
@@ -490,7 +491,7 @@ def main():
                 a = K * fw / frame_w_pt
                 d = K * fh / frame_drawn_h_pt
                 e = K * fx
-                f = K * (Y0_PX - fy) - d * frame_h_pt
+                f = K * (y_origin - fy) - d * frame_h_pt
                 out.append(f"q {fmt(a, 10)} 0 0 {fmt(d, 10)} {fmt(e, 6)} {fmt(f, 6)} cm /Frame Do Q")
                 # sura name
                 fs = blink_font_size(s["fontSize"])
@@ -498,7 +499,7 @@ def main():
                 tx, ty = s["textRects"][0][0], s["baselineY"]
                 if args.emulate_snap:
                     ty = snap(ty * args.emulate_snap) / args.emulate_snap
-                tr.begin("F2", K * fs / header_font.upem, K * fs / header_font.upem, K * tx, K * (Y0_PX - ty))
+                tr.begin("F2", K * fs / header_font.upem, K * fs / header_font.upem, K * tx, K * (y_origin - ty))
                 tr.set_fill(fill_op(css_rgb(s["color"]), args.mono))
                 for gid, gx, gy in run:
                     tr.glyph(gid, gx, gy)
@@ -515,7 +516,7 @@ def main():
                 sx, sy = svg["rect"][0], svg["rect"][1]
                 ge += snap(sx) - sx
                 gf += snap(sy) - sy
-            A, D, E, F = K * ga, -K * gd, K * ge, K * (Y0_PX - gf)
+            A, D, E, F = K * ga, -K * gd, K * ge, K * (y_origin - gf)
             for it in svg["items"]:
                 kind = it["k"]
                 if kind == "p":
@@ -532,7 +533,7 @@ def main():
                         mf += snap(svg["rect"][1]) - svg["rect"][1]
                     stats["max_abs_skew"] = max(stats["max_abs_skew"], abs(mb), abs(mc))
                     out.append(f"q {fmt(K * ma, 10)} {fmt(-K * mb, 10)} {fmt(K * mc, 10)} {fmt(-K * md, 10)} "
-                               f"{fmt(K * me, 6)} {fmt(K * (Y0_PX - mf), 6)} cm /Aya Do Q")
+                               f"{fmt(K * me, 6)} {fmt(K * (y_origin - mf), 6)} cm /Aya Do Q")
                     stats["ornaments"] += 1
                 elif kind == "line":
                     tr.end()
@@ -549,7 +550,7 @@ def main():
             tr.end()
         content = ("\n".join(out) + "\n").encode("ascii")
         page_obj = pdf.make_indirect(Dictionary(
-            Type=Name.Page, MediaBox=Array(MEDIABOX), Resources=resources,
+            Type=Name.Page, MediaBox=Array(media_box), Resources=resources,
             Contents=pdf.make_stream(content)))
         pdf.pages.append(pikepdf.Page(page_obj))
 
@@ -567,8 +568,7 @@ def main():
 
     title = "Al-Quran al-Karim - Mushaf al-Madinah (DigitalKhatt)"
     author = "DigitalKhatt (digitalkhatt.org)"
-    subject = ("The 604-page Madinah mushaf typeset by DigitalKhatt, reproduced page for page exactly as rendered by "
-               + args.source + ". Fonts: DigitalKhatt New Madina and DigitalKhatt Madina Quranic, "
+    subject = ("The 604-page Madinah mushaf, typeset with the DigitalKhatt renderer. Fonts: DigitalKhatt New Madina and DigitalKhatt Madina Quranic, "
                "Copyright (c) 2020-2024 DigitalKhatt contributors, SIL Open Font License 1.1.")
     pdf.Root.PageLabels = Dictionary(Nums=Array([0, Dictionary(S=Name.D)]))
     pdf.Root.ViewerPreferences = Dictionary(Direction=Name.R2L, DisplayDocTitle=True)

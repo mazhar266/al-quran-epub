@@ -17,13 +17,10 @@ from edition_frontmatter import FRONT_PAGE_COUNT, READER_SIZE, render_frontmatte
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_BOX = (0, 0, 255, 411)
 WIDTH, HEIGHT = READER_SIZE
 # Leave the entire original page visible, including the thin strips at its edges.
 BODY_TOP = 4
 BODY_BOTTOM = 18
-BODY_SCALE = min(WIDTH / SOURCE_BOX[2], (HEIGHT - BODY_TOP - BODY_BOTTOM) / SOURCE_BOX[3])
-BODY_LEFT = (WIDTH - SOURCE_BOX[2] * BODY_SCALE) / 2
 FOOTER_INSET = 10
 FOOTER_RULE_Y = 16.5
 FOOTER_SIZE = 10
@@ -47,9 +44,15 @@ def footer_text(text, x):
 
 
 def fit_body(pdf, meta, surah_index_pages, juz_index_page):
+    source_box = tuple(pdf.pages[FRONT_PAGE_COUNT].mediabox)
+    if source_box not in ((0, 0, 255, 357), (0, 0, 255, 411)):
+        raise ValueError(f"Unsupported capture size: {source_box}")
+    width, height = map(int, source_box[2:])
+    scale = (HEIGHT - BODY_TOP - BODY_BOTTOM) / height
+    left = (WIDTH - width * scale) / 2
     prefix = pdf.make_stream((
-        f"q {BODY_SCALE:.9f} 0 0 {BODY_SCALE:.9f} {BODY_LEFT:.8f} {BODY_BOTTOM} cm\n"
-        "0 0 255 411 re W n\n"
+        f"q {scale:.9f} 0 0 {scale:.9f} {left:.8f} {BODY_BOTTOM} cm\n"
+        f"0 0 {width} {height} re W n\n"
     ).encode("ascii"))
     footer_font = pdf.make_indirect(Dictionary(
         Type=Name.Font, Subtype=Name.Type1, BaseFont=Name.Helvetica,
@@ -58,7 +61,7 @@ def fit_body(pdf, meta, surah_index_pages, juz_index_page):
     for data in meta["pages"]:
         folio = data["page"]
         page = pdf.pages[FRONT_PAGE_COUNT + folio - 1]
-        if tuple(page.mediabox) != SOURCE_BOX:
+        if tuple(page.mediabox) != source_box:
             raise ValueError(f"Mushaf page {folio} has an unexpected source size")
 
         first_surah = data["sura_at_top"]
@@ -150,7 +153,7 @@ def assemble(pdf, meta, monochrome):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="original 255 × 411 pt, 604-page PDF")
+    parser.add_argument("source", type=Path, help="604-page DigitalKhatt capture PDF")
     parser.add_argument("output", type=Path)
     parser.add_argument("--meta", type=Path, default=ROOT / "data/mushaf-meta.json")
     parser.add_argument("--mono", action="store_true", help="use the black ink cover for the black-text source")

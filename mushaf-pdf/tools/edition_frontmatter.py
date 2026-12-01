@@ -6,14 +6,14 @@ from os import PathLike, fspath
 from pathlib import Path
 
 from reportlab.lib.colors import HexColor
-from reportlab.lib.units import mm
+from reportlab.lib.pagesizes import A5
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
 from build_pdf import SourceFont, path_ops
 
 
-READER_SIZE = (128 * mm, 210 * mm)
+READER_SIZE = A5
 WIDTH, HEIGHT = READER_SIZE
 FRONT_PAGE_COUNT = 5
 HEADER_FONT = Path(__file__).resolve().parents[1] / "upstream/ClientApp/src/assets/fonts/digitalkhatt.otf"

@@ -3,12 +3,12 @@
 ## Reader editions
 
 Both released PDFs passed `tools/verify_edition.py` against their respective
-604-page DigitalKhatt source PDF. The checks cover the saved files.
+604-page reflowed DigitalKhatt capture. The checks cover the saved files.
 
 | Check | Result per edition |
 |---|---|
-| Portrait 128 × 210 mm media and crop boxes | 609 of 609 pages |
-| Quran pages in the original order, with the original painting instructions, embedded glyph outlines and artwork | 604 of 604 pages |
+| Portrait A5 (148 × 210 mm) media and crop boxes | 609 of 609 pages |
+| Quran pages in the original order, with the reflowed capture’s painting instructions, embedded glyph outlines and artwork | 604 of 604 pages |
 | Uniform scale, centred placement and preservation of the complete source page box | 604 of 604 pages |
 | Surah names, printed first-ayah folios, row links and PDF bookmarks | 114 of 114 |
 | Juz numbers, opening verse references, printed folios, row links and PDF bookmarks | 30 of 30 |
@@ -17,8 +17,12 @@ Both released PDFs passed `tools/verify_edition.py` against their respective
 | PDF page labels | Cover, i–iv, 1–604 |
 | Pages rendered with PDFium | 609 of 609 in each edition |
 
-Across the Quran pages, the median visible inset on each side was 8–12 pt
-in both editions, measured to the Arabic text and the bottom of the footer.
+The A5 layout checks the complete word sequence against each source page
+after choosing line breaks. The 602 pages after the opening spread use 13
+lines each. The source and reader layouts matched in Arabic text and
+per-character tajweed colours on all 604 pages. Raster checks of adjacent
+lines found no overlapping ink or clipped marks. The PDFs contain all 6,236
+verse markers and 114 surah headings.
 
 The covers, indexes and sample Quran pages were also rendered and visually
 inspected, including a mid-page juz transition and the three surahs on page
@@ -27,7 +31,8 @@ the addition of the indexes does not make the ayahs searchable.
 
 ## Original DigitalKhatt capture
 
-The following comparisons concern the 604 source pages before reader edition assembly.
+The following comparisons concern the original 15-line layout. The A5 reader
+editions above use new line breaks.
 Dates are UTC.
 
 Reference: the live site https://digitalkhatt.org/digitalmushaf as served on
