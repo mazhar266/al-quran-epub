@@ -2,6 +2,7 @@
 pikepdf>=9
 uharfbuzz>=0.45
 fonttools>=4.50
+reportlab>=4
 # Verification scripts only
 pypdfium2>=4.30
 numpy

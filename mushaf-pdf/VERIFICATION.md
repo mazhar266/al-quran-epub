@@ -1,7 +1,31 @@
 # Verification
 
-What was checked to support the claim "the PDF renders as the website does",
-how, and with what result. Dates are UTC.
+## A5 reader editions
+
+Both released PDFs passed `tools/verify_edition.py` against their respective
+604-page DigitalKhatt source PDF. The checks cover the saved files.
+
+| Check | Result per edition |
+|---|---|
+| Portrait A5 media and crop boxes | 609 of 609 pages |
+| Quran pages in the original order, with the original painting instructions, embedded glyph outlines and artwork | 604 of 604 pages |
+| Uniform scale, centred placement and preservation of the complete source page box | 604 of 604 pages |
+| Surah names, printed first-ayah folios, row links and PDF bookmarks | 114 of 114 |
+| Juz numbers, opening verse references, printed folios, row links and PDF bookmarks | 30 of 30 |
+| Running folios, surah/juz spans and return links to the index | 604 of 604 pages |
+| Index tabs connecting the four index pages | 12 of 12 |
+| PDF page labels | Cover, i–iv, 1–604 |
+| Pages rendered with MuPDF | 609 of 609 in each edition |
+
+The covers, indexes and sample Quran pages were also rendered and visually
+inspected, including a mid-page juz transition and the three surahs on page
+604. The original source captures use vector glyphs for the Quran text;
+the addition of the indexes does not make the ayahs searchable.
+
+## Original DigitalKhatt capture
+
+The following comparisons concern the 604 source pages before A5 assembly.
+Dates are UTC.
 
 Reference: the live site https://digitalkhatt.org/digitalmushaf as served on
 2026-12-01, driven in headless Chromium 158 at the site's "400 %" zoom
@@ -101,7 +125,7 @@ progress.
 * No physical e-reader was available. The file was rendered with the engines
   e-readers are built on (MuPDF, PDFium, and poppler / Ghostscript for
   cross-checking), not on Kindle, Kobo or other devices themselves.
-* The PDF has no text layer: text cannot be searched or copied. The website
+* The source Quran pages have no text layer: ayahs cannot be searched or copied. The website
   draws the Quran lines as shapes too. A per-word `/ActualText` layer was
   tried and dropped because MuPDF, poppler and PDFium extracted it wrongly
   (split or reversed words).

@@ -1,0 +1,6 @@
+# The build checks these vendored files against upstream's byte-level hashes.
+upstream/ClientApp/** -text
+upstream/excerpts/** -text
+upstream/LICENSE -text
+tools/*.sh text eol=lf
+*.pdf binary

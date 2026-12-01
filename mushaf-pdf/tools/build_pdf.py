@@ -278,13 +278,17 @@ def main():
                          "and sura name: snapped to device px) so rasters can be compared with site screenshots")
     args = ap.parse_args()
 
-    manifest = json.load(open(os.path.join(args.capture, "manifest.json")))
-    paths = json.load(open(os.path.join(args.capture, "paths.json")))
-    meta = json.load(open(args.meta))
+    def read_json(path):
+        with open(path, encoding="utf-8") as stream:
+            return json.load(stream)
+
+    manifest = read_json(os.path.join(args.capture, "manifest.json"))
+    paths = read_json(os.path.join(args.capture, "paths.json"))
+    meta = read_json(args.meta)
     page_files = sorted(f for f in os.listdir(os.path.join(args.capture, "pages")) if f.endswith(".json"))
     if len(page_files) != 604:
         raise SystemExit(f"expected 604 captured pages, found {len(page_files)}")
-    pages = [json.load(open(os.path.join(args.capture, "pages", f))) for f in page_files]
+    pages = [read_json(os.path.join(args.capture, "pages", f)) for f in page_files]
 
     madina = SourceFont(os.path.join(args.fonts, "hb", "madina.otf"))
     header_font = SourceFont(os.path.join(args.fonts, "digitalkhatt.otf"))

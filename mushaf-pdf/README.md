@@ -1,17 +1,27 @@
-# Madinah mushaf PDF for e-readers (forked from digitalkhatt.org)
+# Digitalkhatt Mushaf
 
-This directory builds a compact, fully vector PDF of the 604-page Madinah
-mushaf that looks exactly like the default view of
-[digitalkhatt.org](https://digitalkhatt.org/digitalmushaf), sized and
-structured for e-ink readers.
+Two A5 reader editions of DigitalKhatt's 604-page Madinah mushaf. Each PDF
+opens on its cover, followed by three surah index pages and one juz index
+page. The Quran retains its original page numbers, 1–604.
 
 | File | What it is |
 |---|---|
-| `out/quran-madinah-digitalkhatt.pdf` | The mushaf exactly as the website renders it, including its tajweed colours. |
-| `out/quran-madinah-digitalkhatt-black.pdf` | Same pages, same geometry, all text pure black. The website has no such mode; this companion exists because mid-tone colours turn into faint greys on monochrome e-ink. |
+| [Tajweed colour PDF](out/quran-madinah-digitalkhatt.pdf) | The site's tajweed colours, with a green and gold cover. |
+| [Black ink PDF](out/quran-madinah-digitalkhatt-black.pdf) | Black Quran lettering for monochrome e-ink, with the original ornaments and a white cover. |
 
-Both files: 604 pages (PDF page *n* = mushaf page *n*), 255 × 411 pt, about
-4 MB, PDF 1.4, bookmarks for the 114 suras and 30 juz.
+### Finding a passage
+
+* Tap a surah row by its Arabic name, transliteration or number. It opens
+  the page containing ayah 1. For 18 surahs the decorative heading appears
+  at the end of the preceding page.
+* Tap a juz row to open its first page. Each row gives the starting surah,
+  ayah and mushaf page. Tabs beneath the tables switch between the indexes.
+* On any Quran page, tap the surah or juz in the footer to return to its
+  index. A range in the footer identifies a page shared by multiple surahs
+  or juz. The middle number is the mushaf page.
+* The PDF bookmarks provide the same 114 surah and 30 juz destinations.
+  Readers that support PDF page labels can jump directly to pages 1–604.
+  In a viewer that counts from the cover, add five to the mushaf page number.
 
 ## How it stays identical to the website
 
@@ -38,6 +48,9 @@ re-implementing it:
    re-filling hundreds of thousands of paths. The ayah ornament is a reusable
    form; the sura-header frame is Chromium's own vector rendering of the
    site's SVG (`tools/make_frame.mjs`).
+4. **Finish** (`tools/build_edition.py`). The 604 vector pages are uniformly
+   scaled onto A5 paper (148 × 210 mm). The cover, linked indexes, page
+   labels, bookmarks and running footers are added around the original art.
 
 Nothing is re-flowed, re-justified or restyled on the way.
 
@@ -45,7 +58,7 @@ Nothing is re-flowed, re-justified or restyled on the way.
 
 At 400 % zoom the white page of the site is 1020 × 1640 CSS px, followed by a
 2 px transparent strip that separates it from the next page. One CSS px is
-0.25 pt in the PDF. The PDF page is the white box plus that strip above and
+0.25 pt in the source PDF. The source page is the white box plus that strip above and
 below (255 × 411 pt), because on a few pages the site lets the tip of a glyph
 reach into the strip.
 
@@ -64,16 +77,30 @@ screen of unlimited resolution.
   whole pixels, which slightly changes justification depending on the size of
   the browser window.
 
-## Rebuilding
+## Building from the original PDFs
+
+Run these commands from `mushaf-pdf/` with Python 3.10+ and the original
+604-page files. The full capture build below places those inputs in
+`build/source/`. To use an existing capture PDF elsewhere, substitute its
+path as the first argument.
+
+```sh
+python -m pip install -r tools/requirements.txt
+python tools/build_edition.py build/source/quran-madinah-digitalkhatt.pdf out/quran-madinah-digitalkhatt.pdf
+python tools/build_edition.py build/source/quran-madinah-digitalkhatt-black.pdf out/quran-madinah-digitalkhatt-black.pdf --mono
+```
+
+## Rebuilding from the vendored renderer
 
 ```
-pip install -r tools/requirements.txt     # pikepdf, uharfbuzz, fonttools (+ verification extras)
-tools/make_pdf.sh                         # fork -> capture -> out/*.pdf
+python3 -m pip install -r tools/requirements.txt
+tools/make_pdf.sh                         # fork -> capture -> A5 editions
 tools/make_pdf.sh --live                  # same, but captured from https://digitalkhatt.org
 ```
 
-Needs Node 20+ with Playwright's Chromium, and Python 3.10+.
-`data/mushaf-meta.json` (sura and juz start pages for the bookmarks) is
+Needs Bash, Node 20+ with npm, and Python 3.10+. The script installs the
+locked Node dependencies and downloads the matching Playwright Chromium.
+`data/mushaf-meta.json` (surah and juz start pages for navigation) is
 derived from the site's text by `tools/derive-meta.js`.
 
 ## Checking
@@ -82,7 +109,10 @@ See `VERIFICATION.md` for what was checked, how, and the results.
 
 * `fork/verify-fork.mjs` compares a capture of the fork with a capture of the
   live site (page DOM, layout numbers, screenshots).
-* `tools/raster_check.py` compares every PDF page with the site's screenshot.
+* `tools/raster_check.py` compares each original capture PDF page with the site's screenshot.
+* `python tools/verify_edition.py SOURCE.pdf EDITION.pdf` checks the A5 pages,
+  captured artwork and resources, printed folios, page labels, and navigation
+  against the edition's original PDF and metadata.
 
 ## Licences
 
