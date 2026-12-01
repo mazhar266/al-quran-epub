@@ -239,6 +239,12 @@ class TextRun:
 
 
 # --------------------------------------------------------------------------
+def snap(v: float) -> float:
+    """Round to the nearest integer the way Blink's LayoutUnit does (halves go up)."""
+    import math
+    return math.floor(v + 0.5)
+
+
 def blink_font_size(computed_px: float) -> float:
     """Font size Chromium actually shapes and paints HTML text with.
 
@@ -476,7 +482,7 @@ def main():
                 fx, fy = cx + (cw - fw) / 2, cy
                 if args.emulate_snap:
                     q = args.emulate_snap
-                    fx, fy, fw, fh = (round(v * q) / q for v in (fx, fy, fw, fh))
+                    fx, fy, fw, fh = (snap(v * q) / q for v in (fx, fy, fw, fh))
                 a = K * fw / frame_w_pt
                 d = K * fh / frame_drawn_h_pt
                 e = K * fx
@@ -487,7 +493,7 @@ def main():
                 run = header_runs[(pi, li)]
                 tx, ty = s["textRects"][0][0], s["baselineY"]
                 if args.emulate_snap:
-                    ty = round(ty * args.emulate_snap) / args.emulate_snap
+                    ty = snap(ty * args.emulate_snap) / args.emulate_snap
                 tr.begin("F2", K * fs / header_font.upem, K * fs / header_font.upem, K * tx, K * (Y0_PX - ty))
                 tr.set_fill(fill_op(css_rgb(s["color"]), args.mono))
                 for gid, gx, gy in run:
@@ -503,8 +509,8 @@ def main():
                 raise SystemExit(f"page {pi + 1} line {li + 1}: unexpected line matrix {svg['gMatrix']}")
             if args.emulate_snap:
                 sx, sy = svg["rect"][0], svg["rect"][1]
-                ge += round(sx) - sx
-                gf += round(sy) - sy
+                ge += snap(sx) - sx
+                gf += snap(sy) - sy
             A, D, E, F = K * ga, -K * gd, K * ge, K * (Y0_PX - gf)
             for it in svg["items"]:
                 kind = it["k"]
@@ -518,8 +524,8 @@ def main():
                     tr.end()
                     ma, mb, mc, md, me, mf = it["m"]
                     if args.emulate_snap:
-                        me += round(svg["rect"][0]) - svg["rect"][0]
-                        mf += round(svg["rect"][1]) - svg["rect"][1]
+                        me += snap(svg["rect"][0]) - svg["rect"][0]
+                        mf += snap(svg["rect"][1]) - svg["rect"][1]
                     stats["max_abs_skew"] = max(stats["max_abs_skew"], abs(mb), abs(mc))
                     out.append(f"q {fmt(K * ma, 10)} {fmt(-K * mb, 10)} {fmt(K * mc, 10)} {fmt(-K * md, 10)} "
                                f"{fmt(K * me, 6)} {fmt(K * (Y0_PX - mf), 6)} cm /Aya Do Q")

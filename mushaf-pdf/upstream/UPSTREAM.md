@@ -83,21 +83,23 @@ comes from the npm package `harfbuzzjs` 0.4.5, the version pinned by upstream's
 
 The fork is verified against the live site https://digitalkhatt.org, not
 against this commit (see `../fork/README.md`). On 2026-12-01 the live site
-served an older build than this commit. What it served and what is vendored
-here compare as follows:
+served a different, apparently older, build than this commit. What it served
+and what is vendored here compare as follows:
 
 | Asset | Live site, 2026-12-01 | Compared with the vendored file |
 |---|---|---|
 | `assets/hb.wasm` | 345,204 bytes, SHA-256 `ccd64878…` | identical |
 | Quran-line font (`media/madina-GQ52HKUM.otf`) | 2,396,336 bytes, SHA-256 `c99d91d6…` | only the `name` table and the `head` checksum differ; `CFF2`, `GSUB`, `GPOS`, `GDEF`, `hmtx`, `hhea`, `OS/2`, `cmap`, `STAT`, `post`, `maxp`, `DSIG` are byte-identical |
 | Header font (`assets/fonts/digitalkhatt.otf`) | 1,304,464 bytes, SHA-256 `1df4fbe1…` | only `name` and the `head` checksum differ; `CFF2`, `COLR`, `CPAL`, `GSUB`, `GPOS`, `GDEF`, `HVAR`, `fvar`, `hmtx`, `hhea`, `OS/2`, `cmap`, `STAT`, `post`, `maxp`, `DSIG` are byte-identical |
-| `ayaframe.svg` (`media/ayaframe-OGK3HOOH.svg`) | 67,600 bytes, SHA-256 `2ca3bd85…` | identical except for the 5-line licence comment added in this commit |
+| `ayaframe.svg` (`media/ayaframe-OGK3HOOH.svg`) | 67,600 bytes, SHA-256 `2ca3bd85…` | identical except for a 5-line licence comment at the top of the vendored file |
 
-The differing `name` tables are the licence metadata: the fonts on the live
-site still carry their earlier licence strings (the header font names the
-AGPL-3.0), while this commit ships both fonts under the SIL OFL 1.1. Glyph
-outlines, metrics and layout tables are the same, which is why the vendored
-fonts reproduce the live site exactly.
+The differing `name` tables hold the copyright and licence strings, and the
+4 differing bytes of `head` are `checkSumAdjustment`. On the live site the
+header font's licence string still names the AGPL-3.0, and the Quran-line font
+is under the OFL with an older wording; in this commit both fonts name
+"DigitalKhatt contributors" and the SIL OFL 1.1 of `OFL.txt`. Glyph outlines,
+metrics and layout tables are the same, which is why the vendored fonts
+reproduce the live site exactly.
 
 ## Licences
 
