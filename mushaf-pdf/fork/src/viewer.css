@@ -1,0 +1,274 @@
+/*
+ * The CSS of digitalkhatt.org that takes part in rendering a mushaf page of the
+ * default view, re-stated for the standalone viewer.
+ *
+ * Sources (upstream commit in ../../upstream/UPSTREAM.md):
+ *   [G] ClientApp/src/styles/styles.scss                                (global)
+ *   [C] ClientApp/src/app/components/hbmedina/hbmedina.component.ts.scss (component)
+ *   [M] Angular Material rules that reach the page through inheritance
+ *
+ * Angular scopes [C] to the component: `:host` is the <app-medina-component>
+ * element and `:host ::ng-deep X` is "X anywhere below the host". Here the host
+ * is #app and carries the class `dk-host`, which stands in for Angular's
+ * `[_nghost-…]` attribute (same specificity), so every rule keeps the
+ * specificity and source order it has on the site.
+ *
+ * Equality with the site is not argued from this file: verify-fork.mjs
+ * compares the laid-out result of all 604 pages against the live site.
+ */
+
+/* ---- [G] styles.scss -------------------------------------------------- */
+
+html, body {
+  height: 100%;
+}
+
+body {
+  width: 100%;
+  position: relative;
+  margin: 0;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Sura-header text. (The Quran lines are not text: HarfBuzz reads
+   assets/fonts/hb/madina.otf directly and the glyphs are SVG paths.) */
+@font-face {
+  font-family: digitalkhatt;
+  font-style: normal;
+  src: url('assets/fonts/digitalkhatt.otf') format("opentype");
+  font-display: block;
+}
+
+/* ---- [C] hbmedina.component.ts.scss ----------------------------------- */
+
+#calculatewidthElem {
+  position: absolute;
+  visibility: hidden;
+  height: auto;
+  width: auto;
+  white-space: pre;
+}
+
+/* Scratch element in which page_view.ts measures every line
+   (clientHeight / clientWidth) before the line is moved into its page. */
+#lineJustify {
+  position: absolute;
+  visibility: hidden;
+  height: auto;
+  width: auto;
+  white-space: pre;
+}
+
+.dk-host.newmadina {
+  font-family: digitalkhatt;
+}
+
+.dk-host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 0 1 auto;
+  touch-action: pan-x pan-y;
+  font-weight: normal;
+}
+
+.qurancontainer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 0 1 auto;
+  touch-action: pan-x pan-y;
+  position: relative;
+}
+
+#viewerContainer {
+  height: 100%;
+  flex: 0 0 auto;
+  position: absolute;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0;
+  margin: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  top: 0;
+  outline: none;
+  background-color: #999999;
+  -webkit-transition-duration: 200ms;
+  -webkit-transition-timing-function: ease;
+  transition-duration: 200ms;
+  transition-timing-function: ease;
+  touch-action: pan-x pan-y;
+}
+
+@media (hover: hover) {
+  #viewerContainer::-webkit-scrollbar {
+    height: 6px;
+    width: 8px;
+  }
+
+  #viewerContainer::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+    background-color: white;
+  }
+
+  #viewerContainer::-webkit-scrollbar-thumb {
+    background-color: #6E6E6E;
+    outline: 1px solid slategrey;
+  }
+
+  #viewerContainer {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  #viewerContainer::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Not carried over: `html[dir='ltr'] #viewerContainer { box-shadow: … }`.
+   Angular's style scoping rewrites it to `html[dir=ltr][_ngcontent-…] …`,
+   which matches nothing on the site (computed box-shadow there: none). */
+
+.dk-host .page {
+  line-height: 1.77em;
+  margin: 0 auto 0 auto;
+  position: relative;
+  overflow: visible;
+  border-bottom: 2px solid transparent;
+  background-clip: content-box;
+  background-color: white;
+  white-space: nowrap;
+  box-sizing: border-box;
+  direction: rtl;
+}
+
+.dk-host .page .linesuran {
+  text-align: center;
+  background: url(assets/ayaframe.svg);
+  background-position: top;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-origin: content-box;
+  background-clip: content-box;
+  box-sizing: content-box;
+}
+
+.dk-host .page .linesuran .innersura {
+  position: relative;
+  top: -0.15em;
+}
+
+.dk-host .page .line {
+  position: relative;
+}
+
+.dk-host .page .line:first-child {
+  padding-top: 0.4em;
+}
+
+/* tajweed colours */
+
+.dk-host .green {
+  fill: rgb(0 166 80);
+}
+
+.dk-host .tafkim {
+  fill: rgb(0 102 148);
+}
+
+.dk-host .lgray {
+  fill: rgb(180 180 180);
+}
+
+.dk-host .lkalkala {
+  fill: rgb(0 173 239);
+}
+
+.dk-host .red1 {
+  fill: rgb(195 138 8);
+}
+
+.dk-host .red2 {
+  fill: rgb(244 114 22);
+}
+
+.dk-host .red3 {
+  fill: rgb(236 0 140);
+}
+
+.dk-host .red4 {
+  fill: rgb(140 0 0);
+}
+
+/* ---- [M] what the Angular Material wrappers contribute ----------------- */
+
+/* <mat-sidenav-container style="height:100% !important;background-color:white;">
+   .mat-drawer-container { position: relative; z-index: 1; box-sizing: border-box;
+     display: block; overflow: hidden; color: var(--mat-sys-on-background) }
+   with --mat-sys-on-background: #1a1b1f. This inherited colour is the colour
+   of the sura-header text, rgb(26, 27, 31). */
+.sidenav-container {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: block;
+  overflow: hidden;
+  height: 100% !important;
+  color: #1a1b1f;
+  background-color: white;
+}
+
+/* .mat-drawer-content */
+.sidenav-content {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  overflow: auto;
+}
+
+/* ---- viewer chrome (not on the site) ----------------------------------- */
+
+/* Stands where the site's 48px <mat-toolbar> is, so that the viewer area has
+   the same box (and pages the same window coordinates) as on the site. */
+.toolbar {
+  flex: 0 0 48px;
+  height: 48px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  background: #faf9fd;
+  color: #1a1b1f;
+  font: 14px/20px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.toolbar button,
+.toolbar select,
+.toolbar input {
+  font: inherit;
+  color: inherit;
+  height: 32px;
+  box-sizing: border-box;
+}
+
+.toolbar input {
+  width: 5em;
+}
+
+.toolbar #sura {
+  max-width: 14em;
+}
+
+.toolbar .spacer {
+  flex: 1 1 auto;
+}

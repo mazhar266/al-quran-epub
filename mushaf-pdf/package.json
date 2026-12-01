@@ -1,0 +1,22 @@
+{
+  "name": "mushaf-pdf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vector PDF of the 604-page New Madinah mushaf as rendered by digitalkhatt.org, built from a standalone fork of that site's renderer.",
+  "license": "MIT",
+  "scripts": {
+    "check:upstream": "node fork/build.mjs --check-only",
+    "build:fork": "node fork/build.mjs",
+    "serve:fork": "node tools/serve.mjs fork/dist 8080",
+    "capture:fork": "node tools/capture.mjs --target fork --root fork/dist --dsf 2 --html --out",
+    "verify:fork": "node fork/verify-fork.mjs",
+    "export:lineinfo": "node fork/export-lineinfo.mjs"
+  },
+  "dependencies": {
+    "harfbuzzjs": "0.4.5",
+    "lz-string": "1.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

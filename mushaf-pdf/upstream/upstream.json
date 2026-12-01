@@ -1,0 +1,102 @@
+{
+  "repository": "https://github.com/DigitalKhatt/digitalkhatt.org",
+  "commit": "f22f364367ae1905ec72fd2554d2692a698c5271",
+  "commitDate": "2026-11-27T17:20:00-05:00",
+  "commitSubject": "Ship the website fonts under SIL OFL 1.1",
+  "files": [
+    {
+      "path": "ClientApp/src/app/components/hbmedina/harfbuzz.ts",
+      "bytes": 15123,
+      "sha256": "b29ad9dc3aeba4c675963b7ea6d3c0af935c2f41835c962ee9f8210bcc432294",
+      "gitBlob": "83c7949f1dad20eb06d47f920dc0f8ae666d53d1"
+    },
+    {
+      "path": "ClientApp/src/app/components/hbmedina/just.service.ts",
+      "bytes": 37361,
+      "sha256": "6c77c96e7a4957eb0269a5c67e8157c6cdd8158886a8b739d4f128cb2895fe69",
+      "gitBlob": "e84d9930181016ebe8671acc3c8ba95a5252ac2b"
+    },
+    {
+      "path": "ClientApp/src/app/components/hbmedina/page_view.ts",
+      "bytes": 19296,
+      "sha256": "68d624c30ee858a335a014b8ac0c6c726cd055d01db65f1a02a28e9357841604",
+      "gitBlob": "30ca015bed5546bb3d375a5b2cf4380631182f06"
+    },
+    {
+      "path": "ClientApp/src/app/components/hbmedina/rendering_states.ts",
+      "bytes": 108,
+      "sha256": "b8c817dbc498094d106c0c29b1bf7da022b9e43d170050954ae593069ee3dcfe",
+      "gitBlob": "660a07e171927aa6efa330f2c449e2d2d2d0e29f"
+    },
+    {
+      "path": "ClientApp/src/app/services/quran_text_madina.ts",
+      "bytes": 1556725,
+      "sha256": "555b4bbb9052e60165988a8c39784871c2235adbe0c83c69f450c85ad1633997",
+      "gitBlob": "201eef36372a0db66d0750fd52417008d7f898a1"
+    },
+    {
+      "path": "ClientApp/src/app/services/qurantext.service.ts",
+      "bytes": 9566,
+      "sha256": "afa9ef1d2e6879b669be36a512f8a51f365ffaaf42de90528496e05efeb75e5c",
+      "gitBlob": "f646ea58e1f4af47b6fe39b07a7b39df2cd06b0a"
+    },
+    {
+      "path": "ClientApp/src/app/services/tajweed.service.ts",
+      "bytes": 21945,
+      "sha256": "c6da003fdb8470bfa75f11d233ebf873fa44d6ec1c3431f822a9b0c68a99d58d",
+      "gitBlob": "f6d30d9a9fc61fa36f54a8ea408f51bd2eed9418"
+    },
+    {
+      "path": "ClientApp/src/assets/ayaframe.svg",
+      "bytes": 67732,
+      "sha256": "6ff33d3917e689558857c2f5084d222d3ade51cdf35a9bdf747f5d69d33ee969",
+      "gitBlob": "3d4acab3ecf5041ac1f02953aed5d630902d128b"
+    },
+    {
+      "path": "ClientApp/src/assets/fonts/OFL.txt",
+      "bytes": 4356,
+      "sha256": "4da00c233c9facc565d2d4a6cfa38957f115be87a6ca3cee95eef33c26548526",
+      "gitBlob": "af71293bd6b22acbbc34d2bf6ef7b9d014c0f995"
+    },
+    {
+      "path": "ClientApp/src/assets/fonts/digitalkhatt.otf",
+      "bytes": 1310432,
+      "sha256": "acd8d92c8afbdde7d83ccb051b1b082adf5a80adad1e1e78de418fd0128d1110",
+      "gitBlob": "3d431c42d1e1d0ba3cfa7c7137e864c3b2022e01"
+    },
+    {
+      "path": "ClientApp/src/assets/fonts/hb/madina.otf",
+      "bytes": 2404624,
+      "sha256": "1017c5bfdcbdf97c4e6dc3f7fed57d1bbef5c839750892d6c80a994474d1244c",
+      "gitBlob": "8bac3c1b90ad7d2b044dd31e5b7ffd992492f35a"
+    },
+    {
+      "path": "ClientApp/src/assets/hb.wasm",
+      "bytes": 345204,
+      "sha256": "ccd6487888c83c23ab038d2afd43d7a899bc3d960675db349180f8dfd253ac9d",
+      "gitBlob": "c557d3a6b2f44407cf6b4d2db5ae2c3d2fde1e6b"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1069,
+      "sha256": "180c9e64f308b7da01c2ef7506b355ff00c1b31f97dff8b07301d4d6603e5ea8",
+      "gitBlob": "d66b7a9adad585f232c55d1d38969251554dc0b1"
+    }
+  ],
+  "excerpts": [
+    {
+      "path": "excerpts/ayaGlyph.newmadinah.ng-template.svg",
+      "source": "ClientApp/src/app/components/hbmedina/hbmedina.component.ts.html",
+      "lines": "1-27",
+      "byteRange": [
+        0,
+        25417
+      ],
+      "bytes": 25417,
+      "sha256": "de466bc301a2d3d5223b289785d8319fe2215bf2a8fa0b2a17b92fb4b6f3be32",
+      "sourceBytes": 50760,
+      "sourceSha256": "0a80ffc20434bf63ed3da856af80594219d790571ee1264728765bf4e1ebbe36",
+      "sourceGitBlob": "b72b5c4bbf5b7dba1e58bb53cfdd0e19584ab557"
+    }
+  ]
+}
