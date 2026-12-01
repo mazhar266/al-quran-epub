@@ -1,4 +1,4 @@
-"""Vector cover and linked indexes for the A5 reader edition."""
+"""Vector cover and linked indexes for the reader edition."""
 
 from dataclasses import dataclass
 from math import cos, radians, sin
@@ -6,18 +6,18 @@ from os import PathLike, fspath
 from pathlib import Path
 
 from reportlab.lib.colors import HexColor
-from reportlab.lib.pagesizes import A5
+from reportlab.lib.units import mm
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
 from build_pdf import SourceFont, path_ops
 
 
-A5_SIZE = A5
-WIDTH, HEIGHT = A5_SIZE
+READER_SIZE = (128 * mm, 210 * mm)
+WIDTH, HEIGHT = READER_SIZE
 FRONT_PAGE_COUNT = 5
 HEADER_FONT = Path(__file__).resolve().parents[1] / "upstream/ClientApp/src/assets/fonts/digitalkhatt.otf"
-MARGIN = 23
+MARGIN = 14
 COLUMN_GAP = 16
 COLUMN_WIDTH = (WIDTH - 2 * MARGIN - COLUMN_GAP) / 2
 SURAHS_PER_COLUMN = 19
@@ -197,7 +197,7 @@ def _arabic_name(c, font, text, left, right, middle):
     y0 = min(b[1] for b in bounds)
     x1 = max(b[2] for b in bounds)
     y1 = max(b[3] for b in bounds)
-    scale = min(13.5 / font.upem, (right - left) / (x1 - x0), 17.8 / (y1 - y0))
+    scale = min(14 / font.upem, (right - left) / (x1 - x0), 18.3 / (y1 - y0))
     c.saveState()
     c.translate(right - x1 * scale, middle - (y0 + y1) * scale / 2)
     c.scale(scale, scale)
@@ -215,6 +215,7 @@ def _column_x(col):
 
 def _surah_index(c, page_index, rows, font, links):
     _index_header(c, "Surah index", f"{rows[0]['number']}–{rows[-1]['number']}")
+    name_size = 13
     for col in range(2):
         left = _column_x(col)
         right = left + COLUMN_WIDTH
@@ -227,14 +228,14 @@ def _surah_index(c, page_index, rows, font, links):
             baseline = top - 15.1
             name, number = row["name_translit"], row["number"]
             c.setFillGray(0.20)
-            c.setFont("Helvetica", 8.6)
+            c.setFont("Helvetica", 9.2)
             c.drawRightString(left + 15, baseline + 0.7, str(number))
             c.setFillGray(0.05)
-            c.setFont("Times-Roman", 12.2)
+            c.setFont("Times-Roman", name_size)
             c.drawString(left + 20, baseline, name)
-            name_end = left + 20 + stringWidth(name, "Times-Roman", 12.2)
+            name_end = left + 20 + stringWidth(name, "Times-Roman", name_size)
             _arabic_name(c, font, row["name_ar_short"], name_end + 4, right - 22, top - 10.7)
-            c.setFont("Helvetica", 9.6)
+            c.setFont("Helvetica", 10.1)
             c.drawRightString(right, baseline + 0.6, str(row["first_ayah_page"]))
             c.setStrokeGray(0.83)
             c.setLineWidth(0.35)
@@ -257,12 +258,12 @@ def _juz_index(c, page_index, meta, links):
         for i, row in enumerate(meta["juz"][col * 15:(col + 1) * 15]):
             top = 478.5 - i * 27.5
             c.setFillGray(0.05)
-            c.setFont("Times-Bold", 12.4)
+            c.setFont("Times-Bold", 13)
             c.drawString(left, top - 11.5, f"Juz {row['number']}")
             c.setFont("Helvetica", 10)
             c.drawRightString(right, top - 12, str(row["page"]))
             c.setFillGray(0.20)
-            c.setFont("Times-Roman", 10.3)
+            c.setFont("Times-Roman", 11)
             c.drawString(left, top - 23.2, f"{names[row['sura']]}, ayah {row['ayah']}")
             c.setStrokeGray(0.83)
             c.setLineWidth(0.35)
@@ -275,7 +276,7 @@ def _juz_index(c, page_index, meta, links):
 def render_frontmatter(output, meta, *, monochrome=False):
     """Write the five front pages; return the rectangles to link after assembly."""
     dest = fspath(output) if isinstance(output, PathLike) else output
-    c = Canvas(dest, pagesize=A5_SIZE, pageCompression=1, invariant=1)
+    c = Canvas(dest, pagesize=READER_SIZE, pageCompression=1, invariant=1)
     c.setTitle("Digitalkhatt Mushaf")
     links = []
     _cover(c, monochrome)

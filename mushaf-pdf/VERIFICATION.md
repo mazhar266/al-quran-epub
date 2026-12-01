@@ -1,13 +1,13 @@
 # Verification
 
-## A5 reader editions
+## Reader editions
 
 Both released PDFs passed `tools/verify_edition.py` against their respective
 604-page DigitalKhatt source PDF. The checks cover the saved files.
 
 | Check | Result per edition |
 |---|---|
-| Portrait A5 media and crop boxes | 609 of 609 pages |
+| Portrait 128 × 210 mm media and crop boxes | 609 of 609 pages |
 | Quran pages in the original order, with the original painting instructions, embedded glyph outlines and artwork | 604 of 604 pages |
 | Uniform scale, centred placement and preservation of the complete source page box | 604 of 604 pages |
 | Surah names, printed first-ayah folios, row links and PDF bookmarks | 114 of 114 |
@@ -15,7 +15,10 @@ Both released PDFs passed `tools/verify_edition.py` against their respective
 | Running folios, surah/juz spans and return links to the index | 604 of 604 pages |
 | Index tabs connecting the four index pages | 12 of 12 |
 | PDF page labels | Cover, i–iv, 1–604 |
-| Pages rendered with MuPDF | 609 of 609 in each edition |
+| Pages rendered with PDFium | 609 of 609 in each edition |
+
+Across the Quran pages, the median visible inset on each side was 8–12 pt
+in both editions, measured to the Arabic text and the bottom of the footer.
 
 The covers, indexes and sample Quran pages were also rendered and visually
 inspected, including a mid-page juz transition and the three surahs on page
@@ -24,7 +27,7 @@ the addition of the indexes does not make the ayahs searchable.
 
 ## Original DigitalKhatt capture
 
-The following comparisons concern the 604 source pages before A5 assembly.
+The following comparisons concern the 604 source pages before reader edition assembly.
 Dates are UTC.
 
 Reference: the live site https://digitalkhatt.org/digitalmushaf as served on

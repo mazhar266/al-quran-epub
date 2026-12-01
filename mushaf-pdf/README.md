@@ -1,8 +1,8 @@
 # Digitalkhatt Mushaf
 
-Two A5 reader editions of DigitalKhatt's 604-page Madinah mushaf. Each PDF
-opens on its cover, followed by three surah index pages and one juz index
-page. The Quran retains its original page numbers, 1–604.
+Two 128 × 210 mm reader editions of DigitalKhatt's 604-page Madinah mushaf.
+Each PDF opens on its cover, followed by three surah index pages and one juz
+index page. The Quran retains its original page numbers, 1–604.
 
 | File | What it is |
 |---|---|
@@ -49,8 +49,9 @@ re-implementing it:
    form; the sura-header frame is Chromium's own vector rendering of the
    site's SVG (`tools/make_frame.mjs`).
 4. **Finish** (`tools/build_edition.py`). The 604 vector pages are uniformly
-   scaled onto A5 paper (148 × 210 mm). The cover, linked indexes, page
-   labels, bookmarks and running footers are added around the original art.
+   scaled onto 128 × 210 mm pages with narrow margins. The cover, linked
+   indexes, page labels, bookmarks and running footers are added around the
+   original art.
 
 Nothing is re-flowed, re-justified or restyled on the way.
 
@@ -94,7 +95,7 @@ python tools/build_edition.py build/source/quran-madinah-digitalkhatt-black.pdf 
 
 ```
 python3 -m pip install -r tools/requirements.txt
-tools/make_pdf.sh                         # fork -> capture -> A5 editions
+tools/make_pdf.sh                         # fork -> capture -> reader editions
 tools/make_pdf.sh --live                  # same, but captured from https://digitalkhatt.org
 ```
 
@@ -110,7 +111,7 @@ See `VERIFICATION.md` for what was checked, how, and the results.
 * `fork/verify-fork.mjs` compares a capture of the fork with a capture of the
   live site (page DOM, layout numbers, screenshots).
 * `tools/raster_check.py` compares each original capture PDF page with the site's screenshot.
-* `python tools/verify_edition.py SOURCE.pdf EDITION.pdf` checks the A5 pages,
+* `python tools/verify_edition.py SOURCE.pdf EDITION.pdf` checks the reader pages,
   captured artwork and resources, printed folios, page labels, and navigation
   against the edition's original PDF and metadata.
 

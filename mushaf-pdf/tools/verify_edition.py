@@ -1,4 +1,4 @@
-"""Verify a finished A5 edition against its 604-page DigitalKhatt source.
+"""Verify a finished reader edition against its 604-page DigitalKhatt source.
 
 Usage: python tools/verify_edition.py original.pdf finished.pdf
 """
@@ -15,9 +15,11 @@ import unicodedata
 import pikepdf
 import pypdfium2 as pdfium
 
+from build_edition import BODY_BOTTOM, BODY_TOP
+from edition_frontmatter import READER_SIZE
+
 
 ROOT = Path(__file__).resolve().parents[1]
-A5 = (148 * 72 / 25.4, 210 * 72 / 25.4)
 FRONT_LABELS = ["Cover", "i", "ii", "iii", "iv"]
 FRONT = len(FRONT_LABELS)
 
@@ -86,10 +88,13 @@ def check_body(source, page, number, checked):
           f"{label}: unexpected artwork placement")
     a, b, c, d, x, y = map(float, words[1:7])
     check(a > 0 and b == c == 0 and a == d, f"{label}: page distorted or rotated")
-    w, h = A5
+    w, h = READER_SIZE
     check(x >= 0 and y >= 0 and x + a * 255 <= w + 0.02 and y + d * 411 <= h + 0.02,
           f"{label}: source page clipped")
     check(math.isclose(x, (w - a * 255) / 2, abs_tol=0.02), f"{label}: off-centre artwork")
+    check(math.isclose(y, BODY_BOTTOM, abs_tol=0.02) and
+          math.isclose(h - y - d * 411, BODY_TOP, abs_tol=0.02),
+          f"{label}: unexpected vertical margins")
     for group in ("/Font", "/XObject"):
         for key, resource in source.Resources[group].items():
             same_resource(resource, page.Resources[group][key], f"{label}{group}{key}", checked)
@@ -114,7 +119,7 @@ def links(page, by_page):
         check(str(annot.Subtype) == "/Link", "Unexpected annotation type")
         rect = tuple(map(float, annot.Rect))
         x0, y0, x1, y1 = rect
-        check(0 <= x0 < x1 <= A5[0] + 0.02 and 0 <= y0 < y1 <= A5[1] + 0.02,
+        check(0 <= x0 < x1 <= READER_SIZE[0] + 0.02 and 0 <= y0 < y1 <= READER_SIZE[1] + 0.02,
               f"Unusable link rectangle {rect}")
         found.append((rect, destination(annot, by_page)))
     return found
@@ -199,7 +204,7 @@ def check_footer(number, bottom, annotations, text, meta):
         check(rect[3] <= bottom and visible_text(text, rect) == normalized(expected[target]),
               f"Mushaf page {number}: incorrect footer label for {expected[target]}")
     footer_top = max(rect[3] for rect, _ in annotations)
-    center = (A5[0] * 0.45, 0, A5[0] * 0.55, footer_top)
+    center = (READER_SIZE[0] * 0.45, 0, READER_SIZE[0] * 0.55, footer_top)
     check(visible_text(text, center) == str(number), f"Mushaf page {number}: wrong printed folio")
 
 
@@ -207,10 +212,17 @@ def latin_text_view(edition):
     # PDFium also applies the book's RTL binding preference to text extraction:
     # an on-screen "Al-Fatihah" is returned as "Fatihah-Al". Give its text
     # extractor a memory copy with LTR reading order for the added Latin labels.
-    # The PDF content, glyph positions, page boxes and links are identical.
     buffer = io.BytesIO()
     with pikepdf.open(edition) as probe:
         probe.Root.ViewerPreferences.Direction = pikepdf.Name.L2R
+        # The capture's glyphs use custom CIDs. PDFium can infer Latin text
+        # from them and give it bounds that extend below the artwork clip.
+        # Keep the placement prefix and footer for the text check. check_body
+        # verifies the untouched capture and placement on the saved edition.
+        for page in list(probe.pages)[FRONT:]:
+            parts = page.obj.Contents
+            if isinstance(parts, pikepdf.Array) and len(parts) >= 3:
+                page.obj.Contents = pikepdf.Array([parts[0], parts[-1]])
         probe.save(buffer)
     return pdfium.PdfDocument(buffer, autoclose=True)
 
@@ -231,8 +243,8 @@ def verify(original, edition, meta):
         for i, page in enumerate(out.pages):
             number = i - FRONT + 1
             for box in (page.mediabox, page.cropbox):
-                check(all(abs(float(coord) - want) < 0.02 for coord, want in zip(box, (0, 0, *A5))),
-                      f"Physical page {i + 1} is not A5")
+                check(all(abs(float(coord) - want) < 0.02 for coord, want in zip(box, (0, 0, *READER_SIZE))),
+                      f"Physical page {i + 1} has the wrong size")
             check(int(page.obj.get("/Rotate", 0)) == 0, f"Physical page {i + 1} rotated")
             label = str(number) if i >= FRONT else FRONT_LABELS[i]
             check(rendered.get_page_label(i) == label, f"Wrong PDF page label for physical page {i + 1}")
@@ -268,7 +280,7 @@ def main():
         verify(args.original, args.edition, meta)
     except VerificationError as exc:
         parser.exit(1, f"{args.edition.name}: {exc}\n")
-    print(f"{args.edition.name}: verified A5 geometry, 604 original vector pages, "
+    print(f"{args.edition.name}: verified reader geometry, 604 original vector pages, "
           "114 surahs, 30 juz, printed folios, PDF page labels, and return links.")
 
 

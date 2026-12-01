@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finish a 604-page DigitalKhatt source PDF as an indexed, fixed-layout A5 book."""
+"""Finish a 604-page DigitalKhatt source PDF as an indexed reader edition."""
 from __future__ import annotations
 
 import argparse
@@ -13,17 +13,20 @@ import pikepdf
 from pikepdf import Array, Dictionary, Name, OutlineItem, String
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
-from edition_frontmatter import A5_SIZE, FRONT_PAGE_COUNT, render_frontmatter
+from edition_frontmatter import FRONT_PAGE_COUNT, READER_SIZE, render_frontmatter
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_BOX = (0, 0, 255, 411)
-WIDTH, HEIGHT = A5_SIZE
+WIDTH, HEIGHT = READER_SIZE
 # Leave the entire original page visible, including the thin strips at its edges.
-BODY_BOTTOM = 29
-BODY_SCALE = min(WIDTH / SOURCE_BOX[2], (HEIGHT - 7 - BODY_BOTTOM) / SOURCE_BOX[3])
+BODY_TOP = 4
+BODY_BOTTOM = 18
+BODY_SCALE = min(WIDTH / SOURCE_BOX[2], (HEIGHT - BODY_TOP - BODY_BOTTOM) / SOURCE_BOX[3])
 BODY_LEFT = (WIDTH - SOURCE_BOX[2] * BODY_SCALE) / 2
-FOOTER_SIZE = 9.5
+FOOTER_INSET = 10
+FOOTER_RULE_Y = 16.5
+FOOTER_SIZE = 10
 
 
 def add_link(pdf, page, rect, target, description):
@@ -40,7 +43,7 @@ def add_link(pdf, page, rect, target, description):
 def footer_text(text, x):
     # /Folio uses WinAnsi; hex strings also cover apostrophes and range dashes.
     encoded = text.encode("cp1252").hex()
-    return f"BT /Folio {FOOTER_SIZE} Tf 1 0 0 1 {x:.4f} 11 Tm <{encoded}> Tj ET"
+    return f"BT /Folio {FOOTER_SIZE} Tf 1 0 0 1 {x:.4f} 8 Tm <{encoded}> Tj ET"
 
 
 def fit_body(pdf, meta, surah_index_pages, juz_index_page):
@@ -68,13 +71,13 @@ def fit_body(pdf, meta, surah_index_pages, juz_index_page):
         last_juz = max(j["number"] for j in meta["juz"] if j["page"] <= folio)
         juz_label = f"Juz {first_juz}" if first_juz == last_juz else f"Juz {first_juz}–{last_juz}"
 
-        right = WIDTH - BODY_LEFT
+        right = WIDTH - FOOTER_INSET
         folio_x = (WIDTH - stringWidth(str(folio), "Helvetica", FOOTER_SIZE)) / 2
         juz_x = right - stringWidth(juz_label, "Helvetica", FOOTER_SIZE)
         footer = "\n".join([
             "Q", "q", "0.68 G 0.4 w",
-            f"{BODY_LEFT:.4f} 24 m {right:.4f} 24 l S", "0.18 g",
-            footer_text(surah_label, BODY_LEFT), footer_text(str(folio), folio_x),
+            f"{FOOTER_INSET} {FOOTER_RULE_Y} m {right:.4f} {FOOTER_RULE_Y} l S", "0.18 g",
+            footer_text(surah_label, FOOTER_INSET), footer_text(str(folio), folio_x),
             footer_text(juz_label, juz_x), "Q\n",
         ])
         # Keep each captured content stream and its shared glyph resources intact.
@@ -83,9 +86,9 @@ def fit_body(pdf, meta, surah_index_pages, juz_index_page):
         page.obj.Resources.Font.Folio = footer_font
         page.obj.Contents = Array([prefix, *streams, pdf.make_stream(footer.encode("ascii"))])
         page.obj.MediaBox = Array([0, 0, WIDTH, HEIGHT])
-        add_link(pdf, page, [BODY_LEFT - 5, 2, WIDTH / 2 - 18, 24],
+        add_link(pdf, page, [FOOTER_INSET - 5, 1, WIDTH / 2 - 18, FOOTER_RULE_Y],
                  pdf.pages[surah_index_pages[first_surah]], "Open the surah index")
-        add_link(pdf, page, [WIDTH / 2 + 18, 2, right + 5, 24],
+        add_link(pdf, page, [WIDTH / 2 + 18, 1, right + 5, FOOTER_RULE_Y],
                  pdf.pages[juz_index_page], "Open the juz index")
 
 
@@ -136,7 +139,7 @@ def assemble(pdf, meta, monochrome):
     ]))
     edition = "Black ink" if monochrome else "Tajweed colour"
     title = "Digitalkhatt Mushaf"
-    subject = f"{edition} edition. A5 Madinah mushaf with indexes for 114 surahs and 30 juz."
+    subject = f"{edition} edition. Madinah mushaf with indexes for 114 surahs and 30 juz."
     # Retain the source's authorship, rights, source URL and reproducible date.
     with pdf.open_metadata(set_pikepdf_as_editor=False) as xmp:
         xmp["dc:title"] = title
@@ -164,7 +167,7 @@ def main():
         os.replace(temporary, args.output)
     finally:
         temporary.unlink(missing_ok=True)
-    print(f"{args.output} ({FRONT_PAGE_COUNT + 604} A5 pages)")
+    print(f"{args.output} ({FRONT_PAGE_COUNT + 604} pages)")
 
 
 if __name__ == "__main__":
